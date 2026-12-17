@@ -1,3 +1,10 @@
+# M&C
+
+- Mantén la interfaz en español y comprueba los cambios en móvil.
+- Edita el catálogo en `src/menu.ts` y guarda las fotos en `public/`.
+- Configura WhatsApp con `PUBLIC_WHATSAPP_NUMBER`. Evita subir `.env` y archivos temporales.
+- Antes de publicar cambios de código, ejecuta `npx astro check` y `npm run build`.
+
 ## Development
 
 When starting the dev server, use background mode:
