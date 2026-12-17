@@ -1,0 +1,234 @@
+---
+import {
+  ShoppingBag,
+  Plus,
+  Search,
+  Heart,
+  LayoutGrid,
+  Sandwich,
+  Croissant,
+  Coffee,
+  X,
+} from "@lucide/astro";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/dm-sans";
+import "../style.css";
+import Order from "../Order.astro";
+import { menu } from "../menu";
+const categories = [LayoutGrid, Sandwich, Croissant, Coffee];
+---
+
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M&amp;C · Sándwiches y bebidas</title>
+    <link rel="icon" href="/mc.svg" />
+  </head>
+  <body class="mx-auto max-w-6xl px-4 sm:px-8 pb-16">
+    <header class="flex items-center gap-2 py-5 sm:py-7">
+      <img src="/mc.svg" class="mr-auto" width="92" height="47" alt="M&amp;C" /> 
+      <button aria-label="Buscar" id="search" aria-expanded="false">
+        <Search />
+      </button>
+      <button aria-label="Ver favoritos" id="saved" aria-pressed="false">
+        <Heart />
+      </button>
+      <button id="bag" class="relative" aria-label="Ver pedido">
+        <ShoppingBag size={21} />
+        <span
+          id="count"
+          hidden
+          class="absolute -top-2 -right-1 rounded-full bg-[#984721] text-white text-xs min-w-5 p-1"
+        ></span>
+      </button>
+    </header>
+    <input
+      type="search"
+      hidden
+      placeholder="Buscar desayunos…"
+      aria-label="Buscar desayunos"
+      class="w-full rounded-xl bg-white p-3 mb-4"
+    />
+    <section class="flex items-center justify-between rounded-[26px] bg-[#f2d6b4] overflow-hidden">
+      <div class="pl-[6%] shrink-0">
+        <h1>¡Buenos días!</h1>
+        <p class="mt-2 text-[14px] sm:text-xl">¿Qué se te antoja hoy?</p>
+      </div>
+      <img class="w-[46%] max-w-[365px] sm:mr-[6%]" src="/sandwich.svg" alt="" />
+    </section>
+    <nav
+      class="flex gap-2 sm:gap-3 overflow-auto py-6 sm:py-8"
+      aria-label="Categorías"
+    >
+      {categories.map((Icon, i) => (
+        <button aria-pressed={i === 0 ? "true" : "false"}>
+          <Icon size={18} />
+          {["Todo", "Salados", "Dulces", "Bebidas"][i]}
+        </button>
+      ))}
+    </nav>
+    <h2 class="text-[28px] sm:text-4xl mb-5">Desayunos</h2>
+    <p hidden id="empty">
+      No hay resultados con estos filtros.
+    </p>
+    <main class="grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-7 sm:gap-7">
+      {menu.map(([id, name, category, price, description], i) => (
+        <article data-id={id} data-category={category} class="relative">
+          <button
+            class="block text-left w-full product"
+            data-info={description}
+          >
+            <div class="overflow-hidden rounded-[19px]">
+              <img
+                class="aspect-[1.22] w-full object-cover"
+                src={"/" + id + ".webp"}
+                loading={i < 4 ? "eager" : "lazy"}
+                alt=""
+              />
+            </div>
+            <h3 class="mt-3">{name}</h3>
+            <span class="text-[#985729] font-bold">${price.toFixed(2)}</span>
+          </button>
+          <button
+            class="save absolute top-2 right-2"
+            aria-label={"Guardar " + name}
+          >
+            <Heart size={18} />
+          </button>
+          <button
+            class="add absolute right-0 bottom-0"
+            aria-label={"Agregar " + name}
+          >
+            <Plus size={18} />
+          </button>
+        </article>
+      ))}
+    </main>
+    <dialog
+      class="m-auto rounded-3xl w-[92%] max-w-md bg-[#fffaf3] text-inherit backdrop:bg-black/45"
+      aria-labelledby="title"
+    >
+      <button class="absolute top-3 right-3" aria-label="Cerrar">
+        <X />
+      </button>
+      <img class="w-full aspect-[4/3] object-cover" alt="" />
+      <div class="p-6">
+        <h2 id="title" class="text-2xl"></h2>
+        <p class="my-3"></p>
+        <b></b>
+        <button id="addDetail" class="action mt-4">
+          <Plus size={18} /> Agregar al pedido
+        </button>
+      </div>
+    </dialog>
+    <Order />
+    <script>
+      import { change } from "../order";
+      const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
+        document.querySelector<T>(selector)!;
+      const input = get<HTMLInputElement>("input");
+      const saved = get("#saved"),
+        search = get("#search");
+      const cards = document.querySelectorAll("article");
+      const favorites = new Set<string>(
+        JSON.parse(localStorage.getItem("breakfast-favorites") || "[]"),
+      );
+      const dialog = get<HTMLDialogElement>("dialog");
+      let category = "Todo",
+        onlySaved = false;
+      const normalize = (s: string) =>
+        s
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      function render() {
+        let count = 0;
+        cards.forEach((card) => {
+          const favorite = favorites.has(card.dataset.id!);
+          card
+            .querySelector(".save")!
+            .setAttribute("aria-pressed", String(favorite));
+          card.hidden =
+            (onlySaved && !favorite) ||
+            (category !== "Todo" && category !== card.dataset.category) ||
+            !normalize(card.innerText).includes(normalize(input.value.trim()));
+          if (!card.hidden) count++;
+        });
+        get("#empty").hidden = count > 0;
+        get("#empty").textContent =
+          onlySaved && !favorites.size
+            ? "Toca el corazón de un desayuno para guardarlo aquí."
+            : "No hay resultados con estos filtros.";
+        get("h2").textContent = onlySaved
+          ? "Favoritos"
+          : category === "Todo"
+            ? "Desayunos"
+            : category;
+        saved.setAttribute("aria-pressed", String(onlySaved));
+      }
+      search.onclick = () => {
+        input.hidden = !input.hidden;
+        search.setAttribute("aria-expanded", String(!input.hidden));
+        if (input.hidden) {
+          input.value = "";
+          render();
+        } else input.focus();
+      };
+      input.oninput = render;
+      saved.onclick = () => {
+        onlySaved = !onlySaved;
+        render();
+      };
+      const filters =
+        document.querySelectorAll<HTMLButtonElement>("nav button");
+      filters.forEach(
+        (btn) =>
+          (btn.onclick = () => {
+            category = btn.textContent!.trim();
+            filters.forEach((b) =>
+              b.setAttribute("aria-pressed", String(btn === b)),
+            );
+            render();
+          }),
+      );
+      const observer = new IntersectionObserver((entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("appear");
+            observer.unobserve(e.target);
+          }
+        }),
+      );
+      cards.forEach((card) => {
+        observer.observe(card);
+        const id = card.dataset.id!;
+        card.querySelector<HTMLButtonElement>(".save")!.onclick = () => {
+          if (favorites.has(id)) favorites.delete(id);
+          else favorites.add(id);
+          render();
+          localStorage.setItem(
+            "breakfast-favorites",
+            JSON.stringify([...favorites]),
+          );
+        };
+        const product = card.querySelector<HTMLButtonElement>(".product")!;
+        card.querySelector<HTMLButtonElement>(".add")!.onclick = () =>
+          change(Number(id), 1);
+        product.onclick = () => {
+          dialog.querySelector("img")!.src = card.querySelector("img")!.src;
+          get("#title").textContent = card.querySelector("h3")!.textContent;
+          get("dialog p").textContent = product.dataset.info!;
+          get("dialog b").textContent = card.querySelector("span")!.textContent;
+          get("#addDetail").onclick = () => {
+            change(Number(id), 1);
+            dialog.close();
+          };
+          dialog.showModal();
+        };
+      });
+      get("dialog button").onclick = () => dialog.close();
+      render();
+    </script>
+  </body>
+</html>

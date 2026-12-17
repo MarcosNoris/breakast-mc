@@ -1,0 +1,69 @@
+---
+import { X, Plus, Minus, MessageCircle, ShoppingBag } from "@lucide/astro";
+import { menu } from "./menu";
+---
+
+<dialog
+  id="order"
+  aria-labelledby="order-title"
+  class="m-auto max-sm:mt-auto max-sm:mb-0 w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#fffaf3] text-inherit backdrop:bg-black/45 p-5"
+>
+  <div class="flex items-center justify-between mb-4">
+    <h2 id="order-title" class="text-3xl">
+      Tu pedido
+    </h2>
+    <button id="closeOrder" aria-label="Cerrar pedido">
+      <X />
+    </button>
+  </div>
+  <div id="noItems" class="text-center py-8">
+    <ShoppingBag class="mx-auto mb-3" size={36} />
+    Tu pedido está vacío.
+    <button class="action mt-5" id="browse">
+      Ver desayunos
+    </button>
+  </div>
+  <div id="items">
+    <div class="max-h-[45dvh] overflow-auto">
+      {menu.map(([id, name]) => (
+        <div hidden id={"row" + id}>
+          <div class="flex items-center gap-3 border-b border-[#eadacb] py-3">
+            <img
+              src={"/" + id + ".webp"}
+              alt=""
+              class="size-16 rounded-xl object-cover"
+              loading="lazy"
+            />
+            <div class="flex-1">
+              <strong>{name}</strong>
+              <div class="flex items-center gap-3 mt-1">
+                <button
+                  data-step="-1"
+                  aria-label={"Quitar una unidad de " + name}
+                >
+                  <Minus size={16} />
+                </button>
+                <span></span>
+                <button
+                  data-step="1"
+                  aria-label={"Agregar una unidad de " + name}
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
+            </div>
+            <b></b>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="flex justify-between text-xl py-5 font-bold">
+      Total <span id="total" aria-live="polite"></span>
+    </div>
+    <a id="checkout" class="action" target="_blank" rel="noopener noreferrer">
+      <MessageCircle size={21} />
+      Hacer pedido
+    </a>
+    <p id="hint" class="text-center text-sm mt-3"></p>
+  </div>
+</dialog>

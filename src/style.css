@@ -1,0 +1,158 @@
+@import "tailwindcss";
+body {
+  background: #fffaf3;
+  color: #492c1e;
+  font-family: "DM Sans Variable", sans-serif;
+}
+strong,
+h1,
+h2,
+h3 {
+  font-family: "Fraunces Variable", serif;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(23px, 7.35vw, 78px);
+  line-height: 1;
+}
+h3 {
+  font-size: clamp(16px, 4.3vw, 24px);
+  line-height: 1.2;
+  margin-bottom: 5px;
+}
+section {
+  min-height: 150px;
+  padding-block: 10px;
+  background-image: radial-gradient(#bc784624 0.8px, transparent 1px);
+  background-size: 6px 6px;
+}
+button {
+  cursor: pointer;
+}
+button:not(.product) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 99px;
+  background: #fffaf3;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e6d5c4;
+  transition: 0.25s;
+}
+nav {
+  scrollbar-width: none;
+}
+nav button:not(.product) {
+  width: auto;
+  padding: 0 clamp(8px, 2.7vw, 22px);
+  gap: 6px;
+  font-size: clamp(12px, 3.3vw, 16px);
+  font-weight: 600;
+}
+button.save {
+  width: 36px;
+  height: 36px;
+  border: none;
+}
+nav button[aria-pressed="true"],
+#search[aria-expanded="true"] {
+  background: #593723;
+  color: white;
+}
+:is(#saved, .save)[aria-pressed="true"] svg {
+  fill: #ae512d;
+  color: #ae512d;
+}
+@media (max-width: 440px) {
+  nav button svg {
+    width: 15px;
+  }
+  nav button:not(.product) {
+    padding-inline: 6px;
+    flex: auto;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .appear {
+    animation: enter 0.7s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  }
+  .appear:nth-child(even) {
+    animation-delay: 0.09s;
+  }
+  section img {
+    animation: cup 1s ease-out;
+  }
+  .product img {
+    transition: transform 0.55s;
+  }
+  .product:hover img {
+    transform: scale(1.06);
+  }
+  button:active {
+    scale: 0.96;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(38px) scale(0.95);
+    }
+  }
+  @keyframes cup {
+    from {
+      opacity: 0;
+      transform: translateY(40px) rotate(12deg);
+    }
+  }
+}
+button.add,
+button.action,
+a.action {
+  background: #593723;
+  color: white;
+  border: none;
+}
+button.add {
+  width: 34px;
+  height: 34px;
+}
+.product h3 {
+  margin-bottom: 10px;
+}
+button.action,
+a.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 50px;
+  border-radius: 99px;
+  font-weight: 700;
+}
+#items button {
+  width: 36px;
+  height: 36px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 370px) {
+  header strong {
+    font-size: 21px;
+  }
+  header {
+    gap: 5px;
+  }
+  header button:not(.product) {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #order[open] {
+    animation: enter 0.35s ease-out;
+  }
+}
